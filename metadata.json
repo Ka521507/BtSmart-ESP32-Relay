@@ -1,0 +1,6 @@
+{
+  "name": "bt Smart",
+  "description": "Smart Bluetooth controller for Arduino, ESP32, HC-05, and HC-06 with smoothly draggable, customizable buttons and serial telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
