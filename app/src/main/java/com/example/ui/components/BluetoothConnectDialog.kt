@@ -11,11 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +37,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,17 +82,21 @@ fun BluetoothConnectDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        val screenHeight = LocalConfiguration.current.screenHeightDp.dp
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
-                .padding(vertical = 20.dp),
+                .heightIn(max = screenHeight * 0.90f)
+                .padding(vertical = 8.dp),
             shape = RoundedCornerShape(24.dp),
             color = Color(0xFF0F1526),
             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF243352)),
             shadowElevation = 20.dp
         ) {
             Column(
-                modifier = Modifier.padding(20.dp)
+                modifier = Modifier
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
                 // Header
                 Row(
@@ -376,13 +382,18 @@ fun BluetoothConnectDialog(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Devices List
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false),
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(pairedDevices) { dev ->
+                    if (pairedDevices.isEmpty()) {
+                        Text(
+                            text = "Koi paired module nahi mila. Refresh karein ya phone Bluetooth Settings mein module pair karein.",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 12.sp
+                        )
+                    }
+                    pairedDevices.forEach { dev ->
                         DeviceItemRow(
                             device = dev,
                             onConnect = { onConnectDevice(dev) }
@@ -390,18 +401,16 @@ fun BluetoothConnectDialog(
                     }
 
                     if (scannedDevices.isNotEmpty()) {
-                        item {
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = "SCANNED NEARBY (${scannedDevices.size})",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp
-                                ),
-                                color = Color(0xFF00E676)
-                            )
-                        }
-                        items(scannedDevices) { dev ->
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = "SCANNED NEARBY (${scannedDevices.size})",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp
+                            ),
+                            color = Color(0xFF00E676)
+                        )
+                        scannedDevices.forEach { dev ->
                             DeviceItemRow(
                                 device = dev,
                                 onConnect = { onConnectDevice(dev) }
